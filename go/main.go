@@ -1,12 +1,14 @@
 package main
 
 import (
+	"log" // ログ出力の標準パッケージ
 	"net/http"
+	"os" // 環境変数を読むための標準パッケージ
 	"strconv"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
-	"gorm.io/driver/sqlite"
+	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
 
@@ -21,10 +23,17 @@ var db *gorm.DB
 
 // DBを初期化
 func initDB() {
+	// DSN（接続先の情報をまとめた文字列）は環境変数 DATABASE_URL から読む
+	dsn := os.Getenv("DATABASE_URL") // 未設定なら ""（string のゼロ値）が返る
+	if dsn == "" {
+		// 設定漏れのまま意図しないDBに繋がないよう、起動を止める
+		log.Fatal("DATABASE_URL is not set")
+	}
+
 	var err error
-	db, err = gorm.Open(sqlite.Open("todo.db"), &gorm.Config{})
+	db, err = gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
-		panic(err)
+		log.Fatalf("failed to connect database: %v", err)
 	}
 
 	// テーブルがなければ自動で作成

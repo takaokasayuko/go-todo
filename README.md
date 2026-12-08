@@ -9,12 +9,91 @@ Zenn の教材 [こちら](https://zenn.dev/yumemi9808/books/26afc6094275a2) に
 |---|---|
 | バックエンド | Go / Gin |
 | フロントエンド | Next.js |
-| データベース | SQLite |
+| データベース | SQLite -> PostgreSQL（Docker） |
 
 ## ディレクトリ構成
 
 ```
 go-todo/
-├── go/    # バックエンド（Gin）
-└── next/  # フロントエンド（Next.js）
+├── compose.yaml  # Docker Compose（db / api / web）
+├── go/           # バックエンド（Gin）
+└── next/         # フロントエンド（Next.js）
+```
+
+## 起動方法
+
+```bash
+cp .env.example .env           # 初回のみ。必要に応じて値を変更
+docker compose up -d --build   # DB・バックエンド・フロントをまとめて起動
+```
+
+| サービス | URL |
+|---|---|
+| フロントエンド（Next.js） | http://localhost:3000 |
+| バックエンド（Gin） | http://localhost:8080 |
+| DB（PostgreSQL） | localhost:5432（接続情報は `.env`） |
+
+- Next.js：ファイルを保存すると自動で反映されます
+- Gin：コード変更後に `docker compose restart api` で反映します
+- ログ確認：`docker compose logs -f api`
+- 停止：`docker compose down`（DBのデータも消す場合は `docker compose down -v`）
+
+## コンテナの操作
+
+### 状態・ログの確認
+
+```bash
+docker compose ps              # 起動中のコンテナと状態（db は healthy になっていればOK）
+docker compose logs -f api     # ログを流し続ける（Ctrl+C で終了）。api / web / db を指定
+```
+
+### コンテナに入る
+
+```bash
+docker compose exec api bash   # バックエンド（Gin）
+docker compose exec web bash   # フロントエンド（Next.js）
+docker compose exec db bash    # DB（PostgreSQL）
+```
+
+`exit` でコンテナから抜けます。
+
+## データの確認
+
+### psql（PostgreSQL の対話ツール）で確認
+
+```bash
+docker compose exec db psql -U todo -d todo   # -U ユーザー名 / -d DB名（.env の値に合わせる）
+```
+
+psql の中で使うコマンド：
+
+| コマンド | 内容 |
+|---|---|
+| `\dt` | テーブル一覧 |
+| `\d todos` | `todos` テーブルの構造（カラム・型） |
+| `SELECT * FROM todos ORDER BY id;` | データ一覧（SQL は末尾に `;` が必要） |
+| `\q` | 終了 |
+
+コンテナに入らずに 1 回だけ SQL を実行する場合：
+
+```bash
+docker compose exec db psql -U todo -d todo -c 'SELECT * FROM todos ORDER BY id;'
+```
+
+### GUI ツールで確認
+
+TablePlus・DBeaver などから、次の情報で接続できます。
+
+| 項目 | 値 |
+|---|---|
+| Host | `localhost` |
+| Port | `5432` |
+| User / Password / Database | `.env` の `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` |
+
+### API で確認
+
+```bash
+curl http://localhost:8080/todos                                   # 一覧
+curl -X POST http://localhost:8080/todos \
+  -H 'Content-Type: application/json' -d '{"title":"test"}'        # 追加
 ```
