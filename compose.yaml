@@ -1,0 +1,55 @@
+services:
+  # PostgreSQL
+  db:
+    image: postgres:17 # 公式のPostgreSQLイメージ
+    container_name: go-todo-db
+    environment:
+      # 値は .env から読み込む（初回起動時＝ボリュームが空のときだけ使われる）
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432" # ホスト:コンテナ（ホストのツールから localhost:5432 で接続できる）
+    volumes:
+      - db-data:/var/lib/postgresql/data # データを永続化（コンテナを消しても残る）
+    healthcheck: # DBが接続を受け付けられる状態かを定期的に確認する
+      # $$ はComposeで展開せず、コンテナ内の環境変数として読ませる
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  # バックエンド（Gin）
+  api:
+    build: ./go # go/Dockerfile からイメージを作る
+    container_name: go-todo-api
+    environment:
+      # コンテナ同士はサービス名（db）で接続する。localhost だと api コンテナ自身を指してしまう
+      DATABASE_URL: host=db user=${POSTGRES_USER} password=${POSTGRES_PASSWORD} dbname=${POSTGRES_DB} port=5432 sslmode=disable
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./go:/app # ホストのソースをコンテナに反映（変更後は docker compose restart api）
+      - go-mod-cache:/go/pkg/mod # ダウンロードしたGoの依存をキャッシュ
+    depends_on:
+      db:
+        condition: service_healthy # DBの healthcheck が通ってから起動する
+
+  # フロントエンド（Next.js）
+  web:
+    build: ./next # next/Dockerfile からイメージを作る
+    container_name: go-todo-web
+    environment:
+      WATCHPACK_POLLING: "true" # WSL / Docker でもファイル変更を検知してホットリロードさせる
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./next:/app # ホストのソースをコンテナに反映（保存すると自動で反映される）
+      - /app/node_modules # node_modules はコンテナ内のものを使う（ホスト側で上書きしない）
+      - /app/.next # ビルドキャッシュもコンテナ内に分ける
+    depends_on:
+      - api
+
+volumes:
+  db-data:
+  go-mod-cache:
