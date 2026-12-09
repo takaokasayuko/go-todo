@@ -50,6 +50,19 @@ services:
     depends_on:
       - api
 
+  # API仕様書（Swagger UI）：http://localhost:8081
+  swagger-ui:
+    image: swaggerapi/swagger-ui:v5.17.14 # 公式イメージ
+    container_name: go-todo-swagger-ui
+    environment:
+      SWAGGER_JSON: /docs/openapi.yaml # 表示する仕様書（下の volumes でマウントしたもの）
+    ports:
+      - "8081:8080" # コンテナ内は 8080 で動くので、api と被らないようホスト側は 8081
+    volumes:
+      - ./docs:/docs:ro # ro = 読み取り専用。yaml を編集したらブラウザを再読み込みで反映
+    depends_on:
+      - api
+
 volumes:
   db-data:
   go-mod-cache:

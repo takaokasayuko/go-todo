@@ -1,0 +1,189 @@
+openapi: 3.0.3
+info:
+  title: Go Todo API
+  version: 1.0.0
+  description: Gin + PostgreSQL の Todo API。
+
+servers:
+  - url: http://localhost:8080
+    description: ローカル開発（docker compose）
+
+tags:
+  - name: todos
+    description: Todo の CRUD
+
+paths:
+  /todos:
+    get:
+      tags: [todos]
+      operationId: listTodos
+      summary: Todo 一覧を取得
+      responses:
+        "200":
+          description: 取得成功（0件の場合は空配列）
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Todo"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    post:
+      tags: [todos]
+      operationId: createTodo
+      summary: Todo を作成
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTodoRequest"
+      responses:
+        "201":
+          description: 作成成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Todo"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /todos/{id}:
+    parameters:
+      - $ref: "#/components/parameters/TodoId"
+    put:
+      tags: [todos]
+      operationId: updateTodo
+      summary: Todo を更新（部分更新）
+      description: |
+        送信した項目だけを更新する。送信しなかった項目は現在の値のまま。
+        存在確認を先に行うため、存在しない ID の場合はボディの内容に関わらず 404 を返す。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTodoRequest"
+      responses:
+        "200":
+          description: 更新成功（更新後の Todo）
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Todo"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    delete:
+      tags: [todos]
+      operationId: deleteTodo
+      summary: Todo を削除
+      responses:
+        "204":
+          description: 削除成功（ボディなし）
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+components:
+  parameters:
+    TodoId:
+      name: id
+      in: path
+      required: true
+      description: Todo の ID
+      schema:
+        type: integer
+        example: 1
+
+  schemas:
+    Todo:
+      type: object
+      required: [id, title, completed]
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: 牛乳を買う
+        completed:
+          type: boolean
+          example: false
+
+    CreateTodoRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: 牛乳を買う
+
+    UpdateTodoRequest:
+      type: object
+      description: すべて任意。送信した項目だけ更新される。
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: 牛乳を2本買う
+        completed:
+          type: boolean
+          example: true
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          description: エラーメッセージ
+          example: Todo not found
+
+  responses:
+    BadRequest:
+      description: |
+        リクエストが不正。
+        - パスの ID が数値でない → `Invalid ID`
+        - JSON の形式不正・バリデーションエラー → バリデーションの詳細メッセージ
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            invalidId:
+              summary: ID が数値でない
+              value:
+                error: Invalid ID
+            validation:
+              summary: title が未入力
+              value:
+                error: "Key: 'createTodoRequest.Title' Error:Field validation for 'Title' failed on the 'required' tag"
+    NotFound:
+      description: 指定した ID の Todo が存在しない
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Todo not found
+    InternalServerError:
+      description: サーバー内部エラー（DB エラーなど）
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: Failed to get todos

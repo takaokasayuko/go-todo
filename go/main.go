@@ -77,7 +77,7 @@ func getTodos(c *gin.Context) {
 }
 
 type updateTodoRequest struct {
-	Title     *string `json:"title" binding:"omitempty,min=1"`
+	Title     *string `json:"title" binding:"omitempty,min=1,max=255"`
 	Completed *bool   `json:"completed"`
 }
 
@@ -156,7 +156,10 @@ func deleteTodo(c *gin.Context) {
 func main() {
 	r := gin.Default()
 	r.Use(cors.New(cors.Config{
-		AllowOrigins: []string{"http://localhost:3000"},
+		AllowOrigins: []string{
+			"http://localhost:3000", // Next.js
+			"http://localhost:8081", // Swagger UI（Try it out でブラウザから API を叩くため）
+		},
 		AllowMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 		AllowHeaders: []string{"Content-Type"},
 	}))
