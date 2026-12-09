@@ -28,9 +28,9 @@
 
 ### 2. API仕様書（OpenAPI）（`roadmap/2-openapi`）
 スキーマファースト（先に仕様を書く）で進める。1で決めたエラーの返し方も記載する。
-- [ ] `docs/openapi.yaml` に全エンドポイント（GET / POST / PUT / DELETE）とエラーレスポンスを記載
-- [ ] compose に Swagger UI のサービスを追加し、ブラウザで仕様の確認・実行ができるようにする
-- [ ] `openapi-typescript` で TS の型を生成できることを確認（実際に使うのは 3 の Next.js 分割）
+- [x] `docs/openapi.yaml` に全エンドポイント（GET / POST / PUT / DELETE）とエラーレスポンスを記載
+- [x] compose に Swagger UI のサービスを追加し、ブラウザで仕様の確認・実行ができるようにする
+- [x] `openapi-typescript` で TS の型を生成できることを確認（実際に使うのは 3 の Next.js 分割）
 
 ### 3. ファイル構成の分割
 **Go**（`roadmap/3-go-layered`）

@@ -15,7 +15,8 @@ Zenn の教材 [こちら](https://zenn.dev/yumemi9808/books/26afc6094275a2) に
 
 ```
 go-todo/
-├── compose.yaml  # Docker Compose（db / api / web）
+├── compose.yaml  # Docker Compose（db / api / web / swagger-ui）
+├── docs/         # API仕様書（openapi.yaml）
 ├── go/           # バックエンド（Gin）
 └── next/         # フロントエンド（Next.js）
 ```
@@ -32,6 +33,7 @@ docker compose up -d --build   # DB・バックエンド・フロントをまと
 | フロントエンド（Next.js） | http://localhost:3000 |
 | バックエンド（Gin） | http://localhost:8080 |
 | DB（PostgreSQL） | localhost:5432（接続情報は `.env`） |
+| API仕様書（Swagger UI） | http://localhost:8081 |
 
 - Next.js：ファイルを保存すると自動で反映されます
 - Gin：Go のファイルを修正したら、**必ず `docker compose restart api` を実行**して反映します
@@ -93,6 +95,15 @@ TablePlus・DBeaver などから、次の情報で接続できます。
 | User / Password / Database | `.env` の `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` |
 
 ### API で確認
+
+API仕様は [docs/openapi.yaml](docs/openapi.yaml) に記載しています。
+Swagger UI（http://localhost:8081）で仕様の確認と「Try it out」による実行ができます（yaml を編集したらブラウザを再読み込み）。
+
+仕様から TypeScript の型を生成する場合（`next/types/openapi.d.ts` に出力）：
+
+```bash
+cd next && npm run gen:api
+```
 
 ```bash
 curl http://localhost:8080/todos                                   # 一覧
