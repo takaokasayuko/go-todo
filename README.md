@@ -34,7 +34,9 @@ docker compose up -d --build   # DB・バックエンド・フロントをまと
 | DB（PostgreSQL） | localhost:5432（接続情報は `.env`） |
 
 - Next.js：ファイルを保存すると自動で反映されます
-- Gin：コード変更後に `docker compose restart api` で反映します
+- Gin：Go のファイルを修正したら、**必ず `docker compose restart api` を実行**して反映します
+  - `go run` は起動時に 1 回だけコンパイルするため、保存しただけでは反映されません
+  - ロードマップ 7 で air（ホットリロード）を導入するまでの運用です
 - ログ確認：`docker compose logs -f api`
 - 停止：`docker compose down`（DBのデータも消す場合は `docker compose down -v`）
 
