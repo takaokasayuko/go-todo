@@ -34,10 +34,10 @@
 
 ### 3. ファイル構成の分割
 **Go**（`roadmap/3-go-layered`）
-- [ ] `cmd/api/main.go`（起動・組み立てのみ）と `internal/` 配下に分割
-  - `config/`（環境変数）、`model/`、`handler/`（≒ Controller）、`repository/`（DBアクセス）、必要なら `service/`
-- [ ] グローバル変数 `db` をやめ、構造体に依存を渡す（DI。まずは `main.go` で手書きで組み立てる）
-- [ ] Repository をインターフェースにしてテストで差し替え可能にする
+- [x] `cmd/api/main.go`（起動・組み立てのみ）と `internal/` 配下に分割
+  - `config/`（環境変数）、`model/`、`handler/`（≒ Controller）、`service/`（業務ロジック）、`repository/`（DBアクセス）、`router/`（ルーティング・CORS）
+- [x] グローバル変数 `db` をやめ、構造体に依存を渡す（DI。まずは `main.go` で手書きで組み立てる）
+- [x] Repository をインターフェースにしてテストで差し替え可能にする
 
 **Go：wire 導入**（`roadmap/3-go-wire`）
 - [ ] 手書きのDIを wire（`github.com/google/wire` v0.7.0、現場と同じ）に置き換える
@@ -50,28 +50,21 @@
 - [ ] `hooks/useTodos.ts`：一覧の取得・追加・更新・削除の状態管理をまとめる
 - [ ] `page.tsx` は組み立てだけにする
 
-### 4. マイグレーション・シーダー（`roadmap/4-db-migration`）
-ツールは **goose** を使う。既存の `todos` テーブルをマイグレーションで作り直す。
-- [ ] `go/db/migrations/` に `todos` テーブルの作成SQL（`created_at` / `updated_at` を追加）
-- [ ] `go/db/seeds/` に開発用の初期データ（`-no-versioning` で実行）
-- [ ] compose に `migrate` サービスを追加し、`api` より先に自動実行
-- [ ] `main.go` の `AutoMigrate` を削除
-- [ ] `Todo` 構造体に `CreatedAt` / `UpdatedAt` を追加
+### 4. テスト
+**Go**（`roadmap/4-go-test`）
+- [ ] handler のテスト（`net/http/httptest` ＋ モックService）
+- [ ] service のテスト（モックRepository）
+- [ ] repository のテスト（テスト用PostgreSQL または testcontainers。テーブルは AutoMigrate で作成）
 
-### 5. テスト
-**Go**（`roadmap/5-go-test`）
-- [ ] handler のテスト（`net/http/httptest` ＋ モックRepository）
-- [ ] repository のテスト（テスト用PostgreSQL または testcontainers。テーブルは goose で作成）
-
-**Next.js**（`roadmap/5-next-test`）
+**Next.js**（`roadmap/4-next-test`）
 - [ ] Vitest ＋ Testing Library の導入
 - [ ] `lib/api.ts`・コンポーネントのテスト
 - [ ] （余裕があれば）Playwright で E2E テスト
 
-### 6. CI（GitHub Actions）（`roadmap/6-github-actions`）
+### 5. CI（GitHub Actions）（`roadmap/5-github-actions`）
 - [ ] push / PR で `go vet`・`go test`・`npm run lint`・`npm test` を自動実行
 
-### 7. 細かい改善（`roadmap/7-<内容>`、項目ごとに分けてよい）
+### 6. 細かい改善（`roadmap/6-<内容>`、項目ごとに分けてよい）
 - [ ] フロントの API URL を `NEXT_PUBLIC_API_URL` に移す
 - [ ] CORS の許可オリジンを環境変数に移す
 - [ ] fetch のエラー処理（`res.ok` の確認・画面への表示）

@@ -20,7 +20,9 @@ paths:
       summary: Todo 一覧を取得
       responses:
         "200":
-          description: 取得成功（0件の場合は空配列）
+          description: |
+            取得成功（0件の場合は空配列）
+            IDの昇順で返す。
           content:
             application/json:
               schema:
