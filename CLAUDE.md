@@ -40,8 +40,8 @@
 - [x] Repository をインターフェースにしてテストで差し替え可能にする
 
 **Go：wire 導入**（`roadmap/3-go-wire`）
-- [ ] 手書きのDIを wire（`github.com/google/wire` v0.7.0、現場と同じ）に置き換える
-- [ ] `wire.go`（インジェクタ）を書き、`go tool wire` で `wire_gen.go` を生成する
+- [x] 手書きのDIを wire（`github.com/google/wire` v0.7.0、現場と同じ）に置き換える
+- [x] `wire.go`（インジェクタ）を書き、`go tool wire` で `wire_gen.go` を生成する
 
 **Next.js**（`roadmap/3-next-components`）
 - [ ] `types/todo.ts`：`Todo` 型（`openapi.yaml` から生成した型を使う）

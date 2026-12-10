@@ -42,6 +42,15 @@ docker compose up -d --build   # DB・バックエンド・フロントをまと
 - ログ確認：`docker compose logs -f api`
 - 停止：`docker compose down`（DBのデータも消す場合は `docker compose down -v`）
 
+## Go の依存注入（wire）
+
+`go/cmd/api/wire.go` に組み立てる部品（プロバイダ）を列挙し、`wire_gen.go` を自動生成しています。
+プロバイダ（`NewXxx` 関数）を追加・変更したら、再生成してください（`wire_gen.go` は手で編集しない）。
+
+```bash
+cd go && go tool wire ./cmd/api
+```
+
 ## コンテナの操作
 
 ### 状態・ログの確認
