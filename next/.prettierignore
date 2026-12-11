@@ -1,0 +1,5 @@
+.next
+node_modules
+cache
+types/openapi.d.ts
+package-lock.json

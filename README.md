@@ -51,6 +51,23 @@ docker compose up -d --build   # DB・バックエンド・フロントをまと
 cd go && go tool wire ./cmd/api
 ```
 
+## フロントの Lint・フォーマット（ESLint / Prettier）
+
+`next/` で実行します（ホスト側で実行する場合は、先に `npm install` が必要）。
+
+```bash
+cd next
+npm run lint            # ESLint：問題のある書き方を検知
+npm run lint -- --fix   # ESLint：自動で直せるものを修正
+npm run format:check    # Prettier：整形が必要なファイルを一覧表示（変更はしない）
+npm run format          # Prettier：全ファイルを整形
+npx tsc --noEmit        # 型チェック（ESLint では型エラーは検知されない）
+```
+
+- Prettier の設定は `next/.prettierrc`、整形の対象外は `next/.prettierignore`（自動生成の `types/openapi.d.ts` など）
+- ESLint と Prettier のルールがぶつからないよう、`eslint-config-prettier` で ESLint 側の見た目のルールを無効にしています
+- VSCode で保存時に自動整形する場合：拡張機能「Prettier」を入れて `"editor.formatOnSave": true` を設定
+
 ## コンテナの操作
 
 ### 状態・ログの確認

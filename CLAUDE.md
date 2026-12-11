@@ -44,11 +44,11 @@
 - [x] `wire.go`（インジェクタ）を書き、`go tool wire` で `wire_gen.go` を生成する
 
 **Next.js**（`roadmap/3-next-components`）
-- [ ] `types/todo.ts`：`Todo` 型（`openapi.yaml` から生成した型を使う）
-- [ ] `lib/api.ts`：fetch 処理（API呼び出し）を `page.tsx` から切り出し
-- [ ] `components/`：`TodoForm`（入力欄）、`TodoList`、`TodoItem`（1行分）に分割
-- [ ] `hooks/useTodos.ts`：一覧の取得・追加・更新・削除の状態管理をまとめる
-- [ ] `page.tsx` は組み立てだけにする
+- [x] `types/todo.ts`：`Todo` 型（`openapi.yaml` から生成した型を使う）
+- [x] `lib/api.ts`：fetch 処理（API呼び出し）を `page.tsx` から切り出し
+- [x] `components/`：`TodoForm`（入力欄）、`TodoList`、`TodoItem`（1行分）に分割
+- [x] `hooks/useTodos.ts`：一覧の取得・追加・更新・削除の状態管理をまとめる
+- [x] `page.tsx` は組み立てだけにする
 
 ### 4. テスト
 **Go**（`roadmap/4-go-test`）
