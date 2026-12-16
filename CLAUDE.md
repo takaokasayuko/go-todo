@@ -52,8 +52,8 @@
 
 ### 4. テスト
 **Go**（`roadmap/4-go-test`）
-- [ ] handler のテスト（`net/http/httptest` ＋ モックService）
-- [ ] service のテスト（モックRepository）
+- [x] handler のテスト（`net/http/httptest` ＋ モックService）
+- [x] service のテスト（モックRepository）
 - [ ] repository のテスト（テスト用PostgreSQL または testcontainers。テーブルは AutoMigrate で作成）
 
 **Next.js**（`roadmap/4-next-test`）
