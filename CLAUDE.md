@@ -54,7 +54,7 @@
 **Go**（`roadmap/4-go-test`）
 - [x] handler のテスト（`net/http/httptest` ＋ モックService）
 - [x] service のテスト（モックRepository）
-- [ ] repository のテスト（テスト用PostgreSQL または testcontainers。テーブルは AutoMigrate で作成）
+- [x] repository のテスト（テスト用PostgreSQL または testcontainers。テーブルは AutoMigrate で作成）
 
 **Next.js**（`roadmap/4-next-test`）
 - [ ] Vitest ＋ Testing Library の導入
