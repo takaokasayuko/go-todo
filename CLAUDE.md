@@ -57,9 +57,9 @@
 - [x] repository のテスト（テスト用PostgreSQL または testcontainers。テーブルは AutoMigrate で作成）
 
 **Next.js**（`roadmap/4-next-test`）
-- [ ] Vitest ＋ Testing Library の導入
-- [ ] `lib/api.ts`・コンポーネントのテスト
-- [ ] （余裕があれば）Playwright で E2E テスト
+- [x] Vitest ＋ Testing Library の導入
+- [x] `lib/api.ts`・コンポーネントのテスト
+- [x] （余裕があれば）Playwright で E2E テスト
 
 ### 5. CI（GitHub Actions）（`roadmap/5-github-actions`）
 - [ ] push / PR で `go vet`・`go test`・`npm run lint`・`npm test` を自動実行

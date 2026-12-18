@@ -68,6 +68,47 @@ npx tsc --noEmit        # 型チェック（ESLint では型エラーは検知�
 - ESLint と Prettier のルールがぶつからないよう、`eslint-config-prettier` で ESLint 側の見た目のルールを無効にしています
 - VSCode で保存時に自動整形する場合：拡張機能「Prettier」を入れて `"editor.formatOnSave": true` を設定
 
+## テスト
+
+### Go（handler / service / repository）
+
+```bash
+cd go
+go test ./...           # 全テストを実行
+go test -v ./...        # テストごとの結果も表示
+```
+
+- repository のテストは testcontainers でテスト用の PostgreSQL を起動するため、Docker が動いている必要があります
+
+### Next.js：ユニットテスト（Vitest ＋ Testing Library）
+
+`next/` で実行します。API 通信は `fetch` をモックに差し替えるので、コンテナの起動は不要です。
+
+```bash
+cd next
+npm test                # 1回実行して終了
+npm run test:watch      # ファイルの変更を監視して自動で再実行
+```
+
+- テストファイルは対象の隣に置いています（`lib/api.test.ts`、`components/*.test.tsx`）
+- 設定は `next/vitest.config.mts`・`next/vitest.setup.ts`
+
+### Next.js：E2E テスト（Playwright）
+
+本物のブラウザ（Chromium）で画面を操作し、API・DB まで通して確認します。**先にコンテナを起動しておく必要があります。**
+
+```bash
+docker compose up -d                          # リポジトリ直下で：db / api / web を起動
+cd next
+npx playwright install --with-deps chromium   # 初回のみ：ブラウザと必要なライブラリをインストール
+npm run test:e2e                              # E2E テストを実行
+npx playwright test --ui                      # ブラウザの動きを見ながら実行・デバッグ
+npx playwright show-report                    # 前回の結果を HTML レポートで表示
+```
+
+- テストファイルは `next/e2e/`、設定は `next/playwright.config.ts`
+- テストで作った Todo（タイトルが `E2E-` で始まるもの）は、全テスト終了後に `e2e/global-teardown.ts` が API 経由で削除します（手で作った Todo は残ります）
+
 ## コンテナの操作
 
 ### 状態・ログの確認
