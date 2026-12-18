@@ -62,7 +62,7 @@
 - [x] （余裕があれば）Playwright で E2E テスト
 
 ### 5. CI（GitHub Actions）（`roadmap/5-github-actions`）
-- [ ] push / PR で `go vet`・`go test`・`npm run lint`・`npm test` を自動実行
+- [x] push / PR で `go vet`・`go test`・`npm run lint`・`npm test` を自動実行
 
 ### 6. 細かい改善（`roadmap/6-<内容>`、項目ごとに分けてよい）
 - [ ] フロントの API URL を `NEXT_PUBLIC_API_URL` に移す
