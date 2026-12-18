@@ -15,6 +15,7 @@ Zenn の教材 [こちら](https://zenn.dev/yumemi9808/books/26afc6094275a2) に
 
 ```
 go-todo/
+├── .github/      # GitHub Actions の設定（workflows/ci.yml）
 ├── compose.yaml  # Docker Compose（db / api / web / swagger-ui）
 ├── docs/         # API仕様書（openapi.yaml）
 ├── go/           # バックエンド（Gin）
@@ -38,7 +39,7 @@ docker compose up -d --build   # DB・バックエンド・フロントをまと
 - Next.js：ファイルを保存すると自動で反映されます
 - Gin：Go のファイルを修正したら、**必ず `docker compose restart api` を実行**して反映します
   - `go run` は起動時に 1 回だけコンパイルするため、保存しただけでは反映されません
-  - ロードマップ 7 で air（ホットリロード）を導入するまでの運用です
+  - ロードマップ 6 で air（ホットリロード）を導入するまでの運用です
 - ログ確認：`docker compose logs -f api`
 - 停止：`docker compose down`（DBのデータも消す場合は `docker compose down -v`）
 
@@ -108,6 +109,27 @@ npx playwright show-report                    # 前回の結果を HTML レポ�
 
 - テストファイルは `next/e2e/`、設定は `next/playwright.config.ts`
 - テストで作った Todo（タイトルが `E2E-` で始まるもの）は、全テスト終了後に `e2e/global-teardown.ts` が API 経由で削除します（手で作った Todo は残ります）
+
+## CI（GitHub Actions）
+
+設定は [.github/workflows/ci.yml](.github/workflows/ci.yml)。次のタイミングで自動実行されます。
+
+- PR の作成時と、PR のブランチへの push 時
+- `main` への push 時（PR のマージ後）
+
+| ジョブ | 実行内容 |
+|---|---|
+| `go` | `go vet ./...`・`go test ./...`（repository のテストはランナー上の Docker で PostgreSQL を起動） |
+| `next` | `npm ci`・`npm run lint`・`npm test` |
+
+- E2E テスト（Playwright）は全コンテナの起動が必要なため、CI では実行しません（手元で実行）
+
+### 結果の確認方法
+
+- PR 画面の下部（Checks 欄）に各ジョブの結果が出ます（✅ 成功 / ❌ 失敗）
+- 詳細はリポジトリの **Actions** タブ → 対象の実行 → ジョブ名 → 失敗したステップを開くとログが見られます
+- 失敗したら、同じコマンドを手元で実行して再現させてから修正してください（上の「テスト」「フロントの Lint・フォーマット」を参照）
+- 修正をブランチに push すると自動で再実行されます。コードを変えずにやり直す場合は、Actions の実行画面の「Re-run jobs」を使います
 
 ## コンテナの操作
 

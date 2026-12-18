@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]      # main への push（＝PRのマージ後）
+  pull_request:           # PR の作成・更新のたび
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: go       # 以降の run はすべて go/ で実行
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go/go.mod   # go.mod の `go 1.27.4` を読んで同じ版を入れる
+      - run: go vet ./...
+      - run: go test ./...
+
+  next:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: next
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24                          # next/Dockerfile の node:24 に合わせる
+          cache: npm
+          cache-dependency-path: next/package-lock.json
+      - run: npm ci          # package-lock.json どおりに入れる（npm install より厳密で速い）
+      - run: npm run lint
+      - run: npm test
